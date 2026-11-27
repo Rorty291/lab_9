@@ -1,29 +1,52 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>To-Do List</title>
+    <title>My Videos</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif; background:#111; color:#eee; margin:0;
+        }
+        header { padding:16px 24px; background:#1b1b1b; }
+        header a { color:#fff; text-decoration:none; font-size:20px; font-weight:600; }
+        main { max-width:960px; margin:24px auto; padding:0 16px; }
+        .flash { background:#5a2020; padding:10px 14px; margin-bottom:16px; }
+        form.upload { background:#1b1b1b; padding:16px; margin-bottom:24px; }
+        button { background:#3b82f6; color:#fff; border:0; padding:8px 16px;
+                 border-radius:4px; cursor:pointer; }
+        .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px; }
+        .card { background:#1b1b1b; overflow:hidden; height: 175px;}
+        .card video { width:100%; display:block; background:#000; height: 100px}
+        .card .info { padding:10px 12px; height: 75px}
+        .card a { color:#9cc2ff; text-decoration:none; }
+      </style>
 </head>
 <body>
-    <h1>My To-Do List</h1>
+    <header><a href="{{ url_for('index') }}">Video Hosting</a></header>
+    <main>
 
-    <ul>
-        {% for task in tasks %}
-            <li>
-                {% if task.done %}
-                    <strike>{{ task.content }}</strike>
-                {% else %}
-                    {{ task.content }}
-                {% endif %}
-                <a href="{{ url_for('done', id=task.id) }}">Done</a>
-                <a href="{{ url_for('delete', id=task.id) }}">Delete</a>
-            </li>
-        {% endfor %}
-    </ul>
+        {% with messages = get_flashed_messages() %}
+        {% for m in messages %}<div class="flash">{{ m }}</div>{% endfor %}
+        {% endwith %}
+        <form class="upload" method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+            <input type="file" name="video" accept="video/*" required>
+            <button type="submit">Upload</button>
+        </form>
 
-    <h2>Add New Task</h2>
-    <form action="{{ url_for('add') }}" method="post">
-        <input type="text" name="content" placeholder="Enter task description">
-        <button type="submit">Add Task</button>
-    </form>
+        {% if videos %}
+            <div class="grid">
+                {% for vid, v in videos %}
+                <div class="card">
+                    <a href="{{ url_for('watch', video_id=vid) }}">
+                        <video src="{{ url_for('serve_video', filename=v.file) }}#t=0.5" preload="metadata" muted></video>
+                    </a>
+
+                    <div class="info"><a href="{{ url_for('watch', video_id=vid) }}">{{ v.title }}</a></div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+          <p>Upload your videos first.</p>
+        {% endif %}
+      </main>
 </body>
 </html>
